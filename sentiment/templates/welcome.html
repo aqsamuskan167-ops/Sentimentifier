@@ -1,0 +1,108 @@
+ ```html
+{% extends "base.html" %}
+
+{% block title %}خوش آمدید | Sentimentifier{% endblock %}
+
+{% block page_title %}خوش آمدید{% endblock %}
+
+{% block page_subtitle %}
+<p class="mt-0.5 text-sm text-muted">
+  اردو متن کے جذبات کا تجزیہ کریں
+</p>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+
+  <div class="glass-panel rounded-3xl p-8 md:p-12">
+
+    <div class="mb-6">
+      <span class="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-800">
+        <i class="fa-solid fa-brain" aria-hidden="true"></i>
+        Urdu Sentiment Analysis
+      </span>
+    </div>
+
+    <h2 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-zinc-900 leading-relaxed"
+        dir="rtl" lang="ur">
+      <span class="text-amber-700">Sentimentifier</span>
+      میں خوش آمدید
+    </h2>
+
+    <p class="mt-6 text-lg md:text-xl text-body leading-loose"
+       dir="rtl" lang="ur">
+      اس ایپلیکیشن کے ذریعے آپ اردو جملوں اور ٹیکسٹ فائلوں کا تجزیہ کر سکتے ہیں
+      اور جان سکتے ہیں کہ ان میں مثبت، منفی یا غیر جانبدار جذبات پائے جاتے ہیں۔
+    </p>
+
+    <p class="mt-4 max-w-2xl text-sm md:text-base text-muted leading-relaxed">
+      Sentimentifier is an Urdu sentiment analysis web application.
+      It analyzes individual Urdu sentences and uploaded text files
+      to identify positive, negative, and neutral sentiments.
+      Your analysis results are also saved in your history for future reference.
+    </p>
+
+    <div class="mt-9 flex flex-wrap items-center gap-5">
+
+      <a href="{{ url_for('index') }}"
+         class="btn-primary inline-flex items-center gap-2 rounded-full px-8 py-4 text-sm font-semibold">
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        تجزیہ شروع کریں | Get Started
+      </a>
+
+      <a href="{{ url_for('upload') }}"
+         class="inline-flex items-center gap-2 font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:text-amber-800">
+        <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+        فائل اپ لوڈ کریں | Upload File
+      </a>
+
+    </div>
+
+    <div class="mt-10 border-t border-zinc-200 pt-6">
+
+      <p class="mb-4 text-sm font-semibold text-zinc-800">
+        What you can do with Sentimentifier
+      </p>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+
+        <div class="rounded-2xl bg-white/60 p-4">
+          <i class="fa-solid fa-pen-to-square text-xl text-amber-700"
+             aria-hidden="true"></i>
+          <p class="mt-3 text-sm font-semibold text-zinc-900">
+            Sentence Analysis
+          </p>
+          <p class="mt-1 text-xs text-muted">
+            Analyze individual Urdu sentences.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white/60 p-4">
+          <i class="fa-solid fa-file-lines text-xl text-amber-700"
+             aria-hidden="true"></i>
+          <p class="mt-3 text-sm font-semibold text-zinc-900">
+            File Analysis
+          </p>
+          <p class="mt-1 text-xs text-muted">
+            Upload a .txt file for analysis.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white/60 p-4">
+          <i class="fa-solid fa-clock-rotate-left text-xl text-amber-700"
+             aria-hidden="true"></i>
+          <p class="mt-3 text-sm font-semibold text-zinc-900">
+            Analysis History
+          </p>
+          <p class="mt-1 text-xs text-muted">
+            Review your previous results.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+```

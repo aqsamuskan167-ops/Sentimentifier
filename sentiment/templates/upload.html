@@ -1,0 +1,272 @@
+ 
+{% extends "base.html" %}
+
+{% block title %}Upload | Sentimentifier{% endblock %}
+
+{% block page_title %}
+<span class="font-urdu">فائل اپ لوڈ کریں</span>
+{% endblock %}
+
+{% block page_subtitle %}
+<p class="mt-1 text-sm text-muted">
+  Upload a text file for sentiment analysis.
+  <span class="font-urdu">ٹیکسٹ فائل کے جذبات کا تجزیہ کریں۔</span>
+</p>
+{% endblock %}
+
+{% block content %}
+
+<div class="max-w-3xl">
+
+  <!-- Introduction -->
+  <div class="mb-6">
+    <p class="eyebrow">FILE ANALYSIS</p>
+
+    <h2 class="mt-2 text-2xl md:text-3xl font-bold text-zinc-900">
+      Analyze a Text File
+    </h2>
+
+    <p class="mt-2 text-lg text-zinc-700 font-urdu">
+      اپنی اردو ٹیکسٹ فائل کا تجزیہ کریں
+    </p>
+
+    <p class="mt-2 text-sm text-muted leading-relaxed">
+      Upload a plain text file (.txt). Sentimentifier will analyze
+      the text and identify its positive, negative, and neutral sentiments.
+    </p>
+  </div>
+
+  <!-- Upload Panel -->
+  <div class="glass-panel rounded-3xl p-6 md:p-10">
+
+    <!-- Heading -->
+    <div class="flex items-center gap-4 mb-6">
+
+      <span class="icon-tile w-12 h-12 rounded-xl" aria-hidden="true">
+        <i class="fa-solid fa-file-lines"></i>
+      </span>
+
+      <div>
+        <h3 class="text-lg font-bold text-zinc-900">
+          Text File Upload
+        </h3>
+
+        <p class="text-sm text-muted font-urdu">
+          ٹیکسٹ فائل اپ لوڈ
+        </p>
+      </div>
+
+    </div>
+
+    <p class="text-sm text-body mb-6">
+      Select a .txt file from your computer to begin the analysis.
+      <span class="font-urdu">اپنے کمپیوٹر سے ٹیکسٹ فائل منتخب کریں۔</span>
+    </p>
+
+    <!-- Error Message -->
+    {% if error %}
+    <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">
+
+      <i class="fa-solid fa-circle-exclamation mr-2" aria-hidden="true"></i>
+
+      {{ error }}
+
+    </div>
+    {% endif %}
+
+    <!-- Original Flask Upload Form -->
+    <form
+      id="upload-form"
+      action="{{ url_for('upload') }}"
+      method="post"
+      enctype="multipart/form-data"
+      class="space-y-6"
+    >
+
+      <input
+        id="file-upload"
+        type="file"
+        name="file"
+        accept=".txt"
+        class="sr-only"
+        required
+      />
+
+      <!-- File Selection Area -->
+      <label
+        for="file-upload"
+        class="flex flex-col items-center justify-center cursor-pointer rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50 px-5 py-10 text-center transition hover:border-zinc-500 hover:bg-zinc-100"
+      >
+
+        <span class="flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-sm border border-zinc-200 mb-5">
+
+          <i class="fa-solid fa-cloud-arrow-up text-3xl text-zinc-700" aria-hidden="true"></i>
+
+        </span>
+
+        <span class="text-base font-bold text-zinc-900">
+          Choose Your Text File
+        </span>
+
+        <span class="font-urdu text-zinc-600 mt-2">
+          اپنی فائل منتخب کریں
+        </span>
+
+        <span class="text-sm text-muted mt-3">
+          Click here to browse your computer
+        </span>
+
+        <span class="mt-5 inline-flex items-center rounded-xl bg-white border border-zinc-200 px-5 py-2.5 text-sm font-semibold text-zinc-800 shadow-sm">
+
+          <i class="fa-solid fa-folder-open mr-2" aria-hidden="true"></i>
+
+          Browse Files
+
+        </span>
+
+        <span
+          id="file-label"
+          class="mt-5 text-sm font-semibold text-zinc-700 break-all"
+          aria-live="polite"
+        >
+          No file selected
+        </span>
+
+        <span class="mt-3 text-xs text-subtle">
+          Supported format: .txt
+        </span>
+
+      </label>
+
+      <!-- Upload Button -->
+      <button
+        type="submit"
+        class="btn-primary w-full gap-3 rounded-2xl py-4 text-base"
+      >
+
+        <i class="fa-solid fa-file-import" aria-hidden="true"></i>
+
+        <span>Analyze File | فائل کا تجزیہ کریں</span>
+
+      </button>
+
+    </form>
+
+    <!-- Information -->
+    <div class="mt-8 pt-6 border-t border-zinc-200">
+
+      <h4 class="text-sm font-bold text-zinc-900 mb-4">
+        How It Works
+        <span class="font-urdu text-zinc-600"> | طریقہ کار</span>
+      </h4>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+        <div class="rounded-xl bg-zinc-50 border border-zinc-200 p-4">
+
+          <i class="fa-solid fa-folder-open text-xl text-zinc-700" aria-hidden="true"></i>
+
+          <p class="mt-3 text-sm font-semibold text-zinc-900">
+            1. Select File
+          </p>
+
+          <p class="mt-1 text-xs text-muted font-urdu">
+            فائل منتخب کریں
+          </p>
+
+        </div>
+
+        <div class="rounded-xl bg-zinc-50 border border-zinc-200 p-4">
+
+          <i class="fa-solid fa-brain text-xl text-zinc-700" aria-hidden="true"></i>
+
+          <p class="mt-3 text-sm font-semibold text-zinc-900">
+            2. Analyze Text
+          </p>
+
+          <p class="mt-1 text-xs text-muted font-urdu">
+            متن کا تجزیہ کریں
+          </p>
+
+        </div>
+
+        <div class="rounded-xl bg-zinc-50 border border-zinc-200 p-4">
+
+          <i class="fa-solid fa-chart-pie text-xl text-zinc-700" aria-hidden="true"></i>
+
+          <p class="mt-3 text-sm font-semibold text-zinc-900">
+            3. View Results
+          </p>
+
+          <p class="mt-1 text-xs text-muted font-urdu">
+            نتائج دیکھیں
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Single Sentence Alternative -->
+  <div class="mt-6 glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+    <div class="flex items-center gap-3">
+
+      <span class="icon-tile rounded-xl" aria-hidden="true">
+        <i class="fa-solid fa-keyboard"></i>
+      </span>
+
+      <div>
+
+        <h4 class="font-bold text-zinc-900 text-sm">
+          Prefer Typing a Single Sentence?
+        </h4>
+
+        <p class="text-sm text-muted font-urdu mt-1">
+          ایک جملے کا تجزیہ کریں
+        </p>
+
+      </div>
+
+    </div>
+
+    <a
+      href="{{ url_for('index') }}"
+      class="btn-secondary rounded-xl px-5 py-3 text-sm"
+    >
+
+      <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+
+      Go to Analyze
+
+    </a>
+
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+
+    var input = document.getElementById('file-upload');
+    var label = document.getElementById('file-label');
+
+    if (!input || !label) return;
+
+    input.addEventListener('change', function () {
+
+      var f = input.files && input.files[0];
+
+      label.textContent = f ? f.name : 'No file selected';
+
+    });
+
+  })();
+</script>
+{% endblock %}

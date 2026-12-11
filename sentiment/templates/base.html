@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Sentimentifier{% endblock %}</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --glass-light: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(228, 228, 231, 0.9);
+      --sidebar-glass: rgba(15, 23, 42, 0.95);
+      --text-primary: #18181b;
+      --text-secondary: #3f3f46;
+      --text-muted: #52525b;
+      --text-subtle: #71717a;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-primary);
+    }
+
+    .font-display {
+      font-family: 'Poppins', 'Inter', sans-serif;
+    }
+
+    .font-urdu {
+      font-family: 'Noto Nastaliq Urdu', serif;
+      line-height: 2.2;
+      direction: rtl;
+    }
+
+    .text-body {
+      color: var(--text-secondary);
+    }
+
+    .text-muted {
+      color: var(--text-muted);
+    }
+
+    .text-subtle {
+      color: var(--text-subtle);
+    }
+
+    .eyebrow {
+      color: #b45309;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .glass-panel {
+      background: var(--glass-light);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .glass-sidebar {
+      background: var(--sidebar-glass);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item i {
+      width: 1.25rem;
+      text-align: center;
+      font-size: 1rem;
+      color: #cbd5e1;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .nav-item-active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .nav-item-active i {
+      color: #fff;
+    }
+
+    .nav-urdu {
+      display: block;
+      font-family: 'Noto Nastaliq Urdu', serif;
+      font-size: 0.75rem;
+      line-height: 1.9;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: #18181b;
+      color: #fafafa !important;
+      font-weight: 600;
+      border: 1px solid #18181b;
+      box-shadow: 0 4px 14px rgba(24, 24, 27, 0.18);
+      transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #27272a;
+      border-color: #27272a;
+    }
+
+    .btn-primary i {
+      color: #e4e4e7 !important;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: #fff;
+      color: var(--text-primary);
+      font-weight: 600;
+      border: 1px solid #d4d4d8;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: #fafafa;
+    }
+
+    .icon-tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      background-color: #18181b;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .icon-tile i {
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .badge-positive {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-neutral {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .badge-negative {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .confidence-track {
+      height: 0.625rem;
+      border-radius: 9999px;
+      background: #e4e4e7;
+      overflow: hidden;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #18181b 0%, #3f3f46 100%);
+      transition: width 1s ease-out;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 767px) {
+      .nav-item {
+        padding: 0.6rem 0.8rem;
+      }
+
+      .nav-urdu {
+        font-size: 0.7rem;
+      }
+    }
+  </style>
+
+  {% block extra_styles %}{% endblock %}
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="min-h-screen bg-zinc-100 antialiased">
+
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Sidebar -->
+    <aside class="glass-sidebar w-full md:w-64 md:min-h-screen md:flex-shrink-0 border-b md:border-b-0 md:border-r border-white/10 px-4 py-5 md:py-8 flex flex-col">
+
+      <!-- Logo -->
+      <a href="{{ url_for('welcome') }}" class="font-display text-xl font-bold tracking-tight text-white">
+        Sentimentifier
+      </a>
+
+      <p class="mt-1 text-xs text-slate-300 hidden md:block">
+        Urdu Sentiment Analysis
+      </p>
+
+      <p class="mt-1 text-xs text-slate-400 hidden md:block font-urdu">
+        اردو جذبات کا تجزیہ
+      </p>
+
+      <!-- Navigation -->
+      <nav class="mt-5 md:mt-10 flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-1 md:pb-0 -mx-1 px-1" aria-label="Main navigation">
+
+        <a href="{{ url_for('welcome') }}"
+           class="nav-item flex-shrink-0 {{ 'nav-item-active' if request.endpoint == 'welcome' else '' }}">
+
+          <i class="fa-solid fa-house" aria-hidden="true"></i>
+
+          <span>
+            Home
+            <span class="nav-urdu">گھر</span>
+          </span>
+        </a>
+
+        <a href="{{ url_for('index') }}"
+           class="nav-item flex-shrink-0 {{ 'nav-item-active' if request.endpoint == 'index' else '' }}">
+
+          <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i>
+
+          <span>
+            Analyze
+            <span class="nav-urdu">تجزیہ کریں</span>
+          </span>
+        </a>
+
+        <a href="{{ url_for('upload') }}"
+           class="nav-item flex-shrink-0 {{ 'nav-item-active' if request.endpoint == 'upload' else '' }}">
+
+          <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+
+          <span>
+            Upload
+            <span class="nav-urdu">فائل اپ لوڈ کریں</span>
+          </span>
+        </a>
+
+        <a href="{{ url_for('history') }}"
+           class="nav-item flex-shrink-0 {{ 'nav-item-active' if request.endpoint == 'history' else '' }}">
+
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+
+          <span>
+            History
+            <span class="nav-urdu">سابقہ ریکارڈ</span>
+          </span>
+        </a>
+
+      </nav>
+
+      <!-- Sidebar Tip -->
+      <div class="mt-auto pt-6 hidden md:block">
+
+        <div class="rounded-2xl border border-white/15 bg-black/30 px-4 py-4 text-xs text-slate-200">
+
+          <p class="font-semibold text-white text-sm mb-2">
+            Quick Guide | رہنمائی
+          </p>
+
+          <p class="leading-relaxed text-white">
+            Use <span class="text-amber-300 font-medium">Analyze</span>
+            for text or <span class="text-amber-300 font-medium">Upload</span>
+            for files. All results are saved in
+            <span class="text-amber-300 font-medium">History</span>.
+          </p>
+
+          <p class="font-urdu text-white mt-3 text-right">
+            متن کا تجزیہ کرنے کے لیے تجزیہ کریں اور فائل کے لیے اپ لوڈ کا انتخاب کریں۔ تمام نتائج سابقہ ریکارڈ میں محفوظ ہوتے ہیں۔
+          </p>
+
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="relative flex-1 flex flex-col min-h-screen">
+
+      {% block workspace_background %}
+      <div class="absolute inset-0 bg-zinc-50"></div>
+      {% endblock %}
+
+      <!-- Header -->
+      <header class="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 bg-white px-5 py-4 md:px-8 md:py-5">
+
+        <div>
+
+          <h1 class="font-display text-xl md:text-2xl font-bold text-zinc-900 tracking-tight">
+            {% block page_title %}Dashboard{% endblock %}
+          </h1>
+
+          {% block page_subtitle %}
+          <p class="mt-1 text-sm text-muted">
+            Navigate using the sidebar.
+          </p>
+          {% endblock %}
+
+        </div>
+
+        <div class="flex items-center gap-3">
+
+          <span class="hidden sm:inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700">
+
+            <span class="mr-2 h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+
+            Model Ready | ماڈل تیار ہے
+
+          </span>
+
+        </div>
+
+      </header>
+
+      <!-- Page Content -->
+      <main class="relative z-10 flex-1 px-5 py-6 md:px-8 md:py-8">
+
+        {% block content %}{% endblock %}
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Page Scripts -->
+  {% block scripts %}{% endblock %}
+
+</body>
+</html>

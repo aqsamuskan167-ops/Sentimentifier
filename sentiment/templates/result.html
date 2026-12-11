@@ -1,0 +1,449 @@
+
+{% extends "base.html" %}
+
+{% block title %}Results | Sentimentifier{% endblock %}
+
+{% block extra_styles %}
+<style>
+  .result-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #e4e4e7;
+    background: #fff;
+    color: #18181b;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .result-card .result-label {
+    font-weight: 600;
+    color: #18181b;
+  }
+
+  .result-card i.result-icon {
+    font-size: 1.4rem;
+    margin-right: 0.75rem;
+    width: 1.5rem;
+    text-align: center;
+  }
+
+  .tick {
+    display: none;
+    color: #fff;
+    font-size: 1.1rem;
+  }
+
+  .highlight-positive {
+    background-color: #15803d !important;
+    border-color: #166534 !important;
+    color: #fff !important;
+  }
+
+  .highlight-positive .result-label,
+  .highlight-positive i {
+    color: #fff !important;
+  }
+
+  .highlight-neutral {
+    background-color: #ca8a04 !important;
+    border-color: #a16207 !important;
+    color: #fff !important;
+  }
+
+  .highlight-neutral .result-label,
+  .highlight-neutral i {
+    color: #fff !important;
+  }
+
+  .highlight-negative {
+    background-color: #b91c1c !important;
+    border-color: #991b1b !important;
+    color: #fff !important;
+  }
+
+  .highlight-negative .result-label,
+  .highlight-negative i {
+    color: #fff !important;
+  }
+
+  .score-track {
+    height: 0.55rem;
+    border-radius: 9999px;
+    background: #e4e4e7;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    border-radius: 9999px;
+  }
+
+  .score-positive {
+    background: #16a34a;
+  }
+
+  .score-neutral {
+    background: #ca8a04;
+  }
+
+  .score-negative {
+    background: #dc2626;
+  }
+</style>
+{% endblock %}
+
+{% block page_title %}
+<span class="font-urdu">تجزیے کے نتائج</span>
+{% endblock %}
+
+{% block page_subtitle %}
+<p class="mt-1 text-sm text-muted">
+  Your Urdu text sentiment analysis results.
+  <span class="font-urdu">آپ کے متن کے جذبات کا تجزیہ۔</span>
+</p>
+{% endblock %}
+
+{% block content %}
+
+<div class="max-w-4xl space-y-6">
+
+  <!-- Main Result -->
+  <div class="glass-panel rounded-3xl p-6 md:p-8">
+
+    <p class="eyebrow">ANALYSIS RESULT</p>
+
+    <h2 class="mt-2 font-display text-2xl md:text-3xl font-bold text-zinc-900">
+      Sentiment Analysis Overview
+    </h2>
+
+    <p class="mt-2 text-lg text-zinc-700 font-urdu">
+      جذبات کے تجزیے کا خلاصہ
+    </p>
+
+    <!-- Predicted Sentiment -->
+    <div class="mt-7 rounded-2xl bg-zinc-50 border border-zinc-200 p-5 md:p-6">
+
+      <p class="text-sm font-semibold text-muted">
+        Detected Sentiment
+      </p>
+
+      <p class="font-urdu text-sm text-zinc-600 mt-1">
+        شناخت شدہ جذبہ
+      </p>
+
+      <div class="mt-4 flex items-center gap-4">
+
+        {% if sentiment == 'positive' %}
+        <span class="flex items-center justify-center w-14 h-14 rounded-2xl bg-green-100 text-green-700">
+          <i class="fa-solid fa-face-smile text-3xl" aria-hidden="true"></i>
+        </span>
+
+        {% elif sentiment == 'negative' %}
+        <span class="flex items-center justify-center w-14 h-14 rounded-2xl bg-red-100 text-red-700">
+          <i class="fa-solid fa-face-frown text-3xl" aria-hidden="true"></i>
+        </span>
+
+        {% else %}
+        <span class="flex items-center justify-center w-14 h-14 rounded-2xl bg-yellow-100 text-yellow-700">
+          <i class="fa-solid fa-face-meh text-3xl" aria-hidden="true"></i>
+        </span>
+        {% endif %}
+
+        <div>
+
+          <h3 class="text-2xl md:text-3xl font-bold text-zinc-900 capitalize">
+            {{ sentiment }}
+          </h3>
+
+          <p class="text-sm text-muted mt-1">
+            {% if sentiment == 'positive' %}
+            <span class="font-urdu">مثبت جذبات</span>
+            {% elif sentiment == 'negative' %}
+            <span class="font-urdu">منفی جذبات</span>
+            {% else %}
+            <span class="font-urdu">غیر جانبدار جذبات</span>
+            {% endif %}
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Sentiment Percentages -->
+    <div class="mt-8">
+
+      <h3 class="text-base font-bold text-zinc-900">
+        Sentiment Distribution
+      </h3>
+
+      <p class="font-urdu text-sm text-muted mt-1">
+        جذبات کی فیصدی تقسیم
+      </p>
+
+      <div class="mt-5 space-y-6">
+
+        <!-- Positive -->
+        <div>
+
+          <div class="flex items-center justify-between mb-2">
+
+            <span class="text-sm font-semibold text-zinc-800">
+              <i class="fa-solid fa-face-smile text-green-600 mr-2" aria-hidden="true"></i>
+              Positive
+              <span class="font-urdu text-muted">مثبت</span>
+            </span>
+
+            <span class="text-sm font-bold text-zinc-900">
+              {{ "%.1f"|format(positive_score) }}%
+            </span>
+
+          </div>
+
+          <div class="score-track">
+            <div
+              class="score-fill score-positive"
+              style="width: {{ positive_score }}%;"
+              role="progressbar"
+              aria-valuenow="{{ positive_score }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Positive sentiment percentage"
+            ></div>
+          </div>
+
+        </div>
+
+        <!-- Neutral -->
+        <div>
+
+          <div class="flex items-center justify-between mb-2">
+
+            <span class="text-sm font-semibold text-zinc-800">
+              <i class="fa-solid fa-face-meh text-yellow-600 mr-2" aria-hidden="true"></i>
+              Neutral
+              <span class="font-urdu text-muted">غیر جانبدار</span>
+            </span>
+
+            <span class="text-sm font-bold text-zinc-900">
+              {{ "%.1f"|format(neutral_score) }}%
+            </span>
+
+          </div>
+
+          <div class="score-track">
+            <div
+              class="score-fill score-neutral"
+              style="width: {{ neutral_score }}%;"
+              role="progressbar"
+              aria-valuenow="{{ neutral_score }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Neutral sentiment percentage"
+            ></div>
+          </div>
+
+        </div>
+
+        <!-- Negative -->
+        <div>
+
+          <div class="flex items-center justify-between mb-2">
+
+            <span class="text-sm font-semibold text-zinc-800">
+              <i class="fa-solid fa-face-frown text-red-600 mr-2" aria-hidden="true"></i>
+              Negative
+              <span class="font-urdu text-muted">منفی</span>
+            </span>
+
+            <span class="text-sm font-bold text-zinc-900">
+              {{ "%.1f"|format(negative_score) }}%
+            </span>
+
+          </div>
+
+          <div class="score-track">
+            <div
+              class="score-fill score-negative"
+              style="width: {{ negative_score }}%;"
+              role="progressbar"
+              aria-valuenow="{{ negative_score }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Negative sentiment percentage"
+            ></div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Sentiment Breakdown -->
+  <div class="glass-panel rounded-3xl p-6 md:p-8">
+
+    <h3 class="text-base font-bold text-zinc-900">
+      Sentiment Breakdown
+    </h3>
+
+    <p class="font-urdu text-sm text-muted mt-1 mb-5">
+      جذبات کی تفصیل
+    </p>
+
+    <div class="space-y-3">
+
+      <div class="result result-card" data-sentiment="positive">
+
+        <div class="flex items-center">
+
+          <i class="fa-solid fa-face-smile result-icon text-green-600" aria-hidden="true"></i>
+
+          <div>
+            <p class="result-label text-sm sm:text-base">
+              Positive Sentiment
+            </p>
+
+            <p class="font-urdu text-xs text-muted mt-1">
+              مثبت جذبات
+            </p>
+          </div>
+
+        </div>
+
+        <span class="tick">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        </span>
+
+      </div>
+
+      <div class="result result-card" data-sentiment="neutral">
+
+        <div class="flex items-center">
+
+          <i class="fa-solid fa-face-meh result-icon text-yellow-600" aria-hidden="true"></i>
+
+          <div>
+            <p class="result-label text-sm sm:text-base">
+              Neutral Sentiment
+            </p>
+
+            <p class="font-urdu text-xs text-muted mt-1">
+              غیر جانبدار جذبات
+            </p>
+          </div>
+
+        </div>
+
+        <span class="tick">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        </span>
+
+      </div>
+
+      <div class="result result-card" data-sentiment="negative">
+
+        <div class="flex items-center">
+
+          <i class="fa-solid fa-face-frown result-icon text-red-600" aria-hidden="true"></i>
+
+          <div>
+            <p class="result-label text-sm sm:text-base">
+              Negative Sentiment
+            </p>
+
+            <p class="font-urdu text-xs text-muted mt-1">
+              منفی جذبات
+            </p>
+          </div>
+
+        </div>
+
+        <span class="tick">
+          <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        </span>
+
+      </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-zinc-200 pt-6">
+
+      <div>
+
+        <p class="text-sm font-semibold text-zinc-900">
+          <i class="fa-solid fa-circle-check text-green-600 mr-1" aria-hidden="true"></i>
+          Analysis saved to history
+        </p>
+
+        <p class="font-urdu text-xs text-muted mt-1">
+          آپ کا تجزیہ سابقہ ریکارڈ میں محفوظ ہو گیا ہے۔
+        </p>
+
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+
+        <a
+          href="{{ url_for('history') }}"
+          class="btn-secondary rounded-full px-5 py-3 text-sm"
+        >
+
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+
+          History
+
+        </a>
+
+        <a
+          href="{{ url_for('index') }}"
+          class="btn-primary rounded-full px-6 py-3 text-sm"
+        >
+
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+
+          New Analysis
+
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+
+    var sentiment = {{ sentiment|tojson }};
+
+    document.querySelectorAll('.result[data-sentiment]').forEach(function (row) {
+
+      if (row.dataset.sentiment === sentiment) {
+
+        row.classList.add('highlight-' + sentiment);
+
+        var tick = row.querySelector('.tick');
+
+        if (tick) {
+          tick.style.display = 'inline';
+        }
+
+      }
+
+    });
+
+  })();
+</script>
+{% endblock %}

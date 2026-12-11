@@ -1,0 +1,372 @@
+ {% extends "base.html" %}
+
+{% block title %}History | Sentimentifier{% endblock %}
+
+{% block page_title %}
+<span class="font-urdu">سابقہ تجزیے</span>
+{% endblock %}
+
+{% block page_subtitle %}
+<p class="mt-1 text-sm text-muted">
+  View and manage your previous sentiment analyses.
+  <span class="font-urdu">اپنے سابقہ تجزیوں کا ریکارڈ دیکھیں۔</span>
+</p>
+{% endblock %}
+
+{% block content %}
+
+<div class="space-y-6">
+
+  <!-- Page Introduction -->
+  <div>
+    <p class="eyebrow">ANALYSIS RECORDS</p>
+
+    <h2 class="mt-2 text-2xl md:text-3xl font-bold text-zinc-900">
+      Your Analysis History
+    </h2>
+
+    <p class="font-urdu text-lg text-zinc-700 mt-2">
+      آپ کے تمام تجزیوں کا ریکارڈ
+    </p>
+
+    <p class="text-sm text-muted mt-2">
+      {{ total }} analysis record{{ 's' if total != 1 else '' }} stored.
+      <span class="font-urdu">محفوظ شدہ تجزیے</span>
+    </p>
+  </div>
+
+  <!-- Search, Filters and Export -->
+  <div class="glass-panel rounded-3xl p-5 md:p-6">
+
+    <div class="mb-5">
+      <h3 class="font-bold text-zinc-900">
+        <i class="fa-solid fa-sliders mr-2" aria-hidden="true"></i>
+        Search and Filter
+      </h3>
+
+      <p class="font-urdu text-sm text-muted mt-1">
+        تلاش اور فلٹر کریں
+      </p>
+    </div>
+
+    <form method="get" action="{{ url_for('history') }}"
+      class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end flex-1">
+
+        <!-- Search -->
+        <div class="flex-1 min-w-[200px]">
+
+          <label for="search" class="block text-xs font-semibold text-zinc-800 mb-2">
+            Search Text
+            <span class="font-urdu text-zinc-600"> | تلاش کریں</span>
+          </label>
+
+          <div class="relative">
+
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+              aria-hidden="true"></i>
+
+            <input
+              id="search"
+              type="search"
+              name="search"
+              value="{{ search }}"
+              placeholder="Search previous analyses..."
+              class="w-full rounded-xl border border-zinc-300 bg-white py-3 pl-10 pr-4 text-sm text-zinc-900 placeholder-zinc-500 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+            />
+
+          </div>
+        </div>
+
+        <!-- Sentiment Filter -->
+        <div>
+
+          <label for="sentiment" class="block text-xs font-semibold text-zinc-800 mb-2">
+            Sentiment
+            <span class="font-urdu text-zinc-600"> | جذبہ</span>
+          </label>
+
+          <select
+            id="sentiment"
+            name="sentiment"
+            class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-3 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+          >
+            <option value="" {% if not sentiment_filter %}selected{% endif %}>All Categories</option>
+            <option value="positive" {% if sentiment_filter == 'positive' %}selected{% endif %}>Positive</option>
+            <option value="neutral" {% if sentiment_filter == 'neutral' %}selected{% endif %}>Neutral</option>
+            <option value="negative" {% if sentiment_filter == 'negative' %}selected{% endif %}>Negative</option>
+          </select>
+
+        </div>
+
+        <!-- Sorting -->
+        <div>
+
+          <label for="sort" class="block text-xs font-semibold text-zinc-800 mb-2">
+            Sort By
+            <span class="font-urdu text-zinc-600"> | ترتیب</span>
+          </label>
+
+          <select
+            id="sort"
+            name="sort"
+            class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-3 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900/10"
+          >
+            <option value="latest" {% if sort == 'latest' %}selected{% endif %}>Latest First</option>
+            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+          </select>
+
+        </div>
+
+        <!-- Apply Button -->
+        <button
+          type="submit"
+          id="filter-btn"
+          class="btn-primary rounded-xl px-5 py-3 text-sm"
+        >
+          <i class="fa-solid fa-filter mr-1" aria-hidden="true"></i>
+          <span id="filter-btn-label">Apply Filters</span>
+        </button>
+
+      </div>
+
+      <!-- CSV Export -->
+      <a
+        href="{{ url_for('history_export', search=search, sentiment=sentiment_filter, sort=sort) }}"
+        class="btn-secondary rounded-xl px-5 py-3 text-sm whitespace-nowrap text-center"
+      >
+        <i class="fa-solid fa-file-csv mr-1" aria-hidden="true"></i>
+        Export CSV
+      </a>
+
+    </form>
+
+  </div>
+
+  <!-- History Records -->
+  <div class="glass-panel rounded-3xl overflow-hidden">
+
+    <div class="p-5 md:p-6 border-b border-zinc-200">
+
+      <h3 class="font-bold text-zinc-900">
+        <i class="fa-solid fa-clock-rotate-left mr-2" aria-hidden="true"></i>
+        Previous Analyses
+      </h3>
+
+      <p class="font-urdu text-sm text-muted mt-1">
+        آپ کے محفوظ شدہ نتائج
+      </p>
+
+    </div>
+
+    {% if records %}
+
+    <div class="overflow-x-auto">
+
+      <table class="w-full text-sm text-left">
+
+        <thead class="bg-zinc-100 border-b border-zinc-200">
+
+          <tr>
+
+            <th scope="col" class="px-5 py-4 font-semibold text-zinc-800 whitespace-nowrap">
+              Date
+              <span class="font-urdu text-zinc-600"> | تاریخ</span>
+            </th>
+
+            <th scope="col" class="px-5 py-4 font-semibold text-zinc-800">
+              Text Preview
+              <span class="font-urdu text-zinc-600"> | متن</span>
+            </th>
+
+            <th scope="col" class="px-5 py-4 font-semibold text-zinc-800 whitespace-nowrap">
+              Sentiment
+              <span class="font-urdu text-zinc-600"> | جذبہ</span>
+            </th>
+
+            <th scope="col" class="px-5 py-4 font-semibold text-zinc-800">
+              Action
+              <span class="font-urdu text-zinc-600"> | عمل</span>
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody class="divide-y divide-zinc-200 bg-white">
+
+          {% for row in records %}
+
+          <tr class="hover:bg-zinc-50 transition-colors">
+
+            <!-- Date -->
+            <td class="px-5 py-4 text-zinc-700 whitespace-nowrap">
+              {{ row.created_at[:16].replace('T', ' ') }}
+            </td>
+
+            <!-- Text -->
+            <td
+              class="px-5 py-4 text-zinc-900 max-w-xs truncate"
+              title="{{ row.input_text }}"
+            >
+              {{ row.input_text[:80] }}{% if row.input_text|length > 80 %}…{% endif %}
+            </td>
+
+            <!-- Sentiment -->
+            <td class="px-5 py-4">
+
+              <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold capitalize badge-{{ row.predicted_sentiment }}">
+
+                {% if row.predicted_sentiment == 'positive' %}
+                  <i class="fa-solid fa-face-smile mr-2" aria-hidden="true"></i>
+                  Positive
+
+                {% elif row.predicted_sentiment == 'negative' %}
+                  <i class="fa-solid fa-face-frown mr-2" aria-hidden="true"></i>
+                  Negative
+
+                {% else %}
+                  <i class="fa-solid fa-face-meh mr-2" aria-hidden="true"></i>
+                  Neutral
+                {% endif %}
+
+              </span>
+
+            </td>
+
+            <!-- View Result -->
+            <td class="px-5 py-4">
+
+              <a
+                href="{{ url_for('result', record_id=row.id) }}"
+                class="inline-flex items-center gap-2 font-semibold text-zinc-900 hover:text-amber-800 underline decoration-zinc-300 underline-offset-2 whitespace-nowrap"
+              >
+                View Result
+                <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
+              </a>
+
+            </td>
+
+          </tr>
+
+          {% endfor %}
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+
+    <nav
+      class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-zinc-200 bg-zinc-50 px-5 py-4"
+      aria-label="Pagination"
+    >
+
+      <p class="text-sm text-muted">
+        Page {{ page }} of {{ total_pages }}
+        <span class="font-urdu"> | صفحہ</span>
+      </p>
+
+      <div class="flex gap-2">
+
+        {% if has_prev %}
+
+        <a
+          href="{{ url_for('history', page=page-1, search=search, sentiment=sentiment_filter, sort=sort) }}"
+          class="btn-secondary rounded-lg px-4 py-2 text-sm"
+        >
+          <i class="fa-solid fa-chevron-left mr-1" aria-hidden="true"></i>
+          Previous
+        </a>
+
+        {% endif %}
+
+        {% if has_next %}
+
+        <a
+          href="{{ url_for('history', page=page+1, search=search, sentiment=sentiment_filter, sort=sort) }}"
+          class="btn-secondary rounded-lg px-4 py-2 text-sm"
+        >
+          Next
+          <i class="fa-solid fa-chevron-right ml-1" aria-hidden="true"></i>
+        </a>
+
+        {% endif %}
+
+      </div>
+
+    </nav>
+
+    {% endif %}
+
+    {% else %}
+
+    <!-- Empty State -->
+    <div class="px-6 py-16 text-center">
+
+      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-600">
+        <i class="fa-solid fa-inbox text-3xl" aria-hidden="true"></i>
+      </div>
+
+      <h3 class="mt-5 font-display text-xl font-bold text-zinc-900">
+        No History Yet
+      </h3>
+
+      <p class="font-urdu text-lg text-zinc-700 mt-2">
+        ابھی تک کوئی تجزیہ محفوظ نہیں ہوا
+      </p>
+
+      <p class="mt-3 text-sm text-body max-w-sm mx-auto leading-relaxed">
+        Run your first analysis using a sentence or upload a text file. Your results will automatically appear here.
+      </p>
+
+      <a
+        href="{{ url_for('index') }}"
+        class="btn-primary mt-6 rounded-full px-6 py-3 text-sm inline-flex items-center gap-2"
+      >
+        <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i>
+        Start Analyzing
+      </a>
+
+    </div>
+
+    {% endif %}
+
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+  (function () {
+
+    var form = document.querySelector('form[action="{{ url_for("history") }}"]');
+
+    if (!form) return;
+
+    form.addEventListener('submit', function () {
+
+      var btn = document.getElementById('filter-btn');
+      var label = document.getElementById('filter-btn-label');
+
+      if (btn) {
+        btn.disabled = true;
+      }
+
+      if (label) {
+        label.textContent = 'Loading…';
+      }
+
+    });
+
+  })();
+</script>
+
+{% endblock %}
